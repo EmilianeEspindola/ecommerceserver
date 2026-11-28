@@ -17,14 +17,11 @@ import java.util.List;
 @Builder
 public class OrderResponseDTO {
     private Long id;
-
     private LocalDateTime date;
-
     private OrderAddress address;
-
     private List<OrderItemResponseDTO> items;
-
     private PaymentMethod paymentMethod;
-
+    private BigDecimal subtotal;
+    private BigDecimal freight;
     private BigDecimal total;
 }

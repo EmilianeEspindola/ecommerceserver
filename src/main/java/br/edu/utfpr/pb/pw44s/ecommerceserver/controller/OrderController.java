@@ -8,6 +8,7 @@ import br.edu.utfpr.pb.pw44s.ecommerceserver.model.*;
 import br.edu.utfpr.pb.pw44s.ecommerceserver.service.IAddressService;
 import br.edu.utfpr.pb.pw44s.ecommerceserver.service.IOrderService;
 import br.edu.utfpr.pb.pw44s.ecommerceserver.service.IProductService;
+import br.edu.utfpr.pb.pw44s.ecommerceserver.service.IFreightService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -26,13 +27,15 @@ public class OrderController {
     private final IOrderService orderService;
     private final IAddressService addressService;
     private final IProductService productService;
+    private final IFreightService freightService;
     private final OrderMapper orderMapper;
 
     public OrderController (IOrderService orderService, IAddressService addressService,
-                            IProductService productService, OrderMapper orderMapper) {
+                            IProductService productService, IFreightService freightService, OrderMapper orderMapper) {
         this.orderService = orderService;
         this.addressService = addressService;
         this.productService = productService;
+        this.freightService = freightService;
         this.orderMapper = orderMapper;
     }
 
@@ -53,7 +56,8 @@ public class OrderController {
 
         // Pedido a ser montado com informações controladas pelo servidor
         Order order = Order.builder().date(LocalDateTime.now()).user(user).address(orderAddress)
-                .paymentMethod(orderRequestDTO.getPaymentMethod()).build();
+                .paymentMethod(orderRequestDTO.getPaymentMethod())
+                .freight(freightService.calculate(address.getZipCode())).build();
 
         // Adição de itens ao pedido
         for (OrderItemRequestDTO itemDTO : orderRequestDTO.getItems()) {

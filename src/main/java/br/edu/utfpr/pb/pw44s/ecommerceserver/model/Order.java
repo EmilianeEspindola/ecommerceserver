@@ -2,6 +2,7 @@ package br.edu.utfpr.pb.pw44s.ecommerceserver.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -44,9 +45,20 @@ public class Order {
     @Column(nullable = false)
     private PaymentMethod paymentMethod;
 
+    @NotNull
+    @PositiveOrZero
+    @Column(nullable = false)
+    @Builder.Default
+    private BigDecimal freight = BigDecimal.ZERO;
+
+    // Calcula o subtotal dos produtos
+    public BigDecimal getSubtotal() {
+        return items.stream().map(OrderItem::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     // Calcula o total do pedido
     public BigDecimal getTotal() {
-        return items.stream().map(OrderItem::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return getSubtotal().add(freight);
     }
 
     @Override

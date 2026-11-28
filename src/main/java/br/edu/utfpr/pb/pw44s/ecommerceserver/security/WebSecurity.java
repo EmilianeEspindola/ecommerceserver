@@ -62,6 +62,8 @@ public class WebSecurity {
                 .requestMatchers(HttpMethod.POST, "/users/**").permitAll() // Cadastro de usuário
                 .requestMatchers(HttpMethod.GET, "/products/**").permitAll() // Consulta de produtos
                 .requestMatchers(HttpMethod.GET, "/categories/**").permitAll() // Consulta de categorias
+                .requestMatchers(HttpMethod.GET, "/cep/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/freight/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll() // Console H2
                 .requestMatchers("/error/**").permitAll() // Tratamento de erros
                 .anyRequest().authenticated()); // Demais endpoints exigem autenticação
