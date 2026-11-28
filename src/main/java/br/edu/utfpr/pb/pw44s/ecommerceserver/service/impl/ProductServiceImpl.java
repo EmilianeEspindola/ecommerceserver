@@ -37,7 +37,14 @@ public class ProductServiceImpl implements IProductService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Product> findByCategoryId(Long categoryId) {
         return productRepository.findByCategoryId(categoryId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Product> findAllFiltered(Long categoryId, String search, Pageable pageable) {
+        return productRepository.findAllFiltered(categoryId, search, pageable);
     }
 }

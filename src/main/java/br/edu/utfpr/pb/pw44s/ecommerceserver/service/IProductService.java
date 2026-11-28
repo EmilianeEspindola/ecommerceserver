@@ -14,4 +14,6 @@ public interface IProductService {
     Product findById(Long id);
 
     List<Product> findByCategoryId(Long categoryId);
+
+    Page<Product> findAllFiltered(Long categoryId, String search, Pageable pageable);
 }

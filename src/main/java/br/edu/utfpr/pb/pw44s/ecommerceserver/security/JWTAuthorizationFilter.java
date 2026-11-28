@@ -4,6 +4,7 @@ import br.edu.utfpr.pb.pw44s.ecommerceserver.model.User;
 import br.edu.utfpr.pb.pw44s.ecommerceserver.service.AuthService;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 import java.io.IOException;
@@ -26,24 +28,42 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
+
         String header = request.getHeader(SecurityConstants.HEADER_STRING);
+
         if (header == null || !header.startsWith(SecurityConstants.TOKEN_PREFIX)) {
             chain.doFilter(request, response);
             return;
         }
-        UsernamePasswordAuthenticationToken authenticationToken = getAuthentication(request);
-        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+
+        try {
+            UsernamePasswordAuthenticationToken authenticationToken = getAuthentication(request);
+            SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+
+        } catch (JWTVerificationException | UsernameNotFoundException e) {
+            SecurityContextHolder.clearContext();
+        }
+
         chain.doFilter(request, response);
     }
 
     private UsernamePasswordAuthenticationToken getAuthentication(HttpServletRequest request) {
+
         String token = request.getHeader(SecurityConstants.HEADER_STRING);
-        String email = JWT.require(Algorithm.HMAC512(SecurityConstants.SECRET)).build().verify(token
-                .replace(SecurityConstants.TOKEN_PREFIX, "")).getSubject();
+
+        String email = JWT.require(Algorithm.HMAC512(SecurityConstants.SECRET))
+                .build()
+                .verify(token.replace(SecurityConstants.TOKEN_PREFIX, ""))
+                .getSubject();
+
         if (email != null) {
             User user = (User) authService.loadUserByUsername(email);
-            return new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+
+            return new UsernamePasswordAuthenticationToken(
+                    user, null, user.getAuthorities()
+            );
         }
+
         return null;
     }
 }

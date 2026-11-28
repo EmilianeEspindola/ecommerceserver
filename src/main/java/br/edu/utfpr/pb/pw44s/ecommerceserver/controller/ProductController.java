@@ -31,13 +31,17 @@ public class ProductController {
 
     @GetMapping("page")
     public ResponseEntity<Page<ProductDTO>> findAllPaged(@RequestParam int page, @RequestParam int size,
-                                                         @RequestParam(required = false) String order,
-                                                         @RequestParam(required = false) Boolean asc) {
-        PageRequest pageRequest = PageRequest.of(page - 1, size);
+            @RequestParam(required = false) String order, @RequestParam(required = false) Boolean asc,
+            @RequestParam(required = false) Long categoryId, @RequestParam(required = false) String search) {
+
+        PageRequest pageRequest = PageRequest.of(page - 1, size, Sort.by("id"));
         if (order != null && asc != null) {
-            pageRequest = PageRequest.of(page - 1, size, asc ? Sort.Direction.ASC : Sort.Direction.DESC, order);
+            pageRequest = PageRequest.of(page - 1, size,
+                    asc ? Sort.Direction.ASC : Sort.Direction.DESC, order);
         }
-        return ResponseEntity.status(HttpStatus.OK).body(productService.findAll(pageRequest).map(productMapper::toDto));
+
+        return ResponseEntity.status(HttpStatus.OK).body(productService
+                .findAllFiltered(categoryId, search, pageRequest).map(productMapper::toDto));
     }
 
     @GetMapping("{id}")
